@@ -1,0 +1,55 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+interface Props { title: string; description: string; current?: string; }
+const { title, description, current = '/' } = Astro.props;
+---
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#002840" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="/img/takstmann-befaring.webp" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip" href="#innhold">Hopp til innhold</a>
+    <Header current={current} />
+    <main id="innhold">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      // Scroll-reveal
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+      // Tellere
+      const fmt = (n: number) => n.toLocaleString('nb-NO').replace(/\u00a0/g, ' ');
+      const co = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const el = e.target as HTMLElement; co.unobserve(el);
+          const to = Number(el.dataset.count); const dur = 1600; const t0 = performance.now();
+          const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const tick = (t: number) => {
+            const p = reduce ? 1 : Math.min(1, (t - t0) / dur);
+            el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - p, 4))));
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+      }, { threshold: 0.6 });
+      document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => co.observe(el));
+    </script>
+  </body>
+</html>

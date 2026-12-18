@@ -1,0 +1,11 @@
+---
+import logo from '../data/logo.json';
+interface Props { mono?: string; accent?: string; class?: string; }
+const { mono, accent, class: cls = '' } = Astro.props;
+const o = accent ?? mono ?? 'var(--orange)';
+const d = mono ?? 'currentColor';
+---
+<svg class={`isotipo ${cls}`} viewBox={logo.v1} aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <path class="iso-o" fill={o} d={logo.iso_o} />
+  <path class="iso-d" fill={d} d={logo.iso_d} />
+</svg>

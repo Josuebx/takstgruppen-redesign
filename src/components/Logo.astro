@@ -1,0 +1,11 @@
+---
+import logo from '../data/logo.json';
+interface Props { variant?: 'dark' | 'light'; class?: string; }
+const { variant = 'dark', class: cls = '' } = Astro.props;
+const ink = variant === 'light' ? '#FFFFFF' : 'var(--ink)';
+---
+<svg class={`logo ${cls}`} viewBox={logo.v2} role="img" aria-label="Takstgruppen" xmlns="http://www.w3.org/2000/svg">
+  <path class="logo-o" fill="var(--orange)" d={logo.iso_o} />
+  <path class="logo-d" fill={ink} d={logo.iso_d} />
+  <path class="logo-wm" fill={ink} d={logo.wm} />
+</svg>

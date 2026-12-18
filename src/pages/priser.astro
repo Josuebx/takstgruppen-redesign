@@ -1,0 +1,220 @@
+---
+import Base from '../layouts/Base.astro';
+import { priceGroups, housingTypes, footnotes, priceInfo } from '../data/prices';
+const fmtPrice = (p: string) => (/^\d/.test(p) ? `kr ${p},-` : p);
+const arrow = '<svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+---
+<Base title="Priser 2026 – Takstgruppen AS" description="Prisliste 2026 for tilstandsrapport, verditakst, energimerking, skadetakst og næringstakst fra Takstgruppen. Alle priser inkl. mva." current="/priser">
+
+  <section class="p-hero wrap">
+    <nav class="crumbs" aria-label="Brødsmuler"><a href="/">Hjem</a><span aria-hidden="true">/</span><span aria-current="page">Priser</span></nav>
+    <div class="p-hero-grid">
+      <div>
+        <span class="eyebrow">Prisliste 2026</span>
+        <h1 class="h-xl" data-reveal>Tydelige priser.<br /><span class="accent">Ingen overraskelser.</span></h1>
+        <p class="lead" data-reveal style="--d:1">Våre priser gjelder fra 01.01.2026 og kan variere avhengig av markedsområde. Alle priser er inklusiv mva.</p>
+      </div>
+
+      <div class="calc" data-calc data-reveal style="--d:2">
+        <p class="calc-q">Hva koster en tilstandsrapport for min bolig?</p>
+        <div class="seg" role="radiogroup" aria-label="Velg boligtype">
+          {housingTypes.map((h, i) => (
+            <label class="seg-opt">
+              <input type="radio" name="bolig" value={h.price} checked={i === 0} />
+              <span>{h.label}</span>
+            </label>
+          ))}
+        </div>
+        <div class="calc-out" aria-live="polite">
+          <span class="calc-from">Fra</span>
+          <p class="calc-price">kr <span data-price>{housingTypes[0].price}</span>,-</p>
+        </div>
+        <p class="calc-note">Inkludert enkel energimerking. Tillegg kan forekomme*.</p>
+        <a class="btn" href="/#kontakt">Bestill tilstandsrapport<span class="arr" set:html={arrow} /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight wrap prices">
+    <aside class="p-nav" aria-label="Priskategorier">
+      <p class="p-nav-t">Kategorier</p>
+      <ul>
+        {priceGroups.map((g, i) => <li><a href={`#${g.id}`} data-spy={g.id} class:list={[{ active: i === 0 }]}>{g.title}</a></li>)}
+      </ul>
+    </aside>
+
+    <div class="p-groups">
+      {priceGroups.map((g) => (
+        <section class="pg card" id={g.id} aria-labelledby={`h-${g.id}`} data-reveal>
+          <header class="pg-head">
+            <h2 id={`h-${g.id}`} class="h-sm">{g.title}</h2>
+            {g.note && <p>{g.note}</p>}
+          </header>
+          <ul class="pg-rows">
+            {g.rows.map((r) => (
+              <li>
+                <span class="pr-label">{r.label}{r.from && <em> – fra*</em>}</span>
+                <span class="pr-dots" aria-hidden="true"></span>
+                <span class="pr-price">{fmtPrice(r.price)}{r.unit && <small> {r.unit}</small>}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <div class="fn" data-reveal>
+        <h2 class="fn-t">Godt å vite</h2>
+        <ul>{footnotes.map((f) => <li>{f}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight info">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">Priser og gyldighet</span>
+          <h2 class="h-lg" data-reveal>Mer verdi for pengene.</h2>
+        </div>
+      </div>
+      <div class="info-grid">
+        {priceInfo.map((p, i) => (
+          <article class="info-card card" data-reveal style={`--d:${i}`}>
+            <span class="ic-n">0{i + 1}</span>
+            <h3 class="h-sm">{p.title}</h3>
+            <p>{p.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight wrap">
+    <div class="cta-band" data-reveal>
+      <div>
+        <h2 class="h-md">Trenger du et tilbud på akkurat din bolig?</h2>
+        <p>Vi har også et gunstig Takstgruppen-produkt med utsatt betaling og redusert pris på tilstandsrapport. Ta kontakt for pris.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn" href="/#kontakt">Kontakt oss<span class="arr" set:html={arrow} /></a>
+        <a class="btn btn-ghost on-dark" href="tel:+4745903839">Ring 459 03 839<span class="arr" set:html={arrow} /></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .p-hero { padding-top: clamp(24px, 3vw, 40px); padding-bottom: clamp(40px, 6vw, 80px); }
+  .crumbs { display: flex; gap: 10px; font-size: 14px; color: var(--muted); margin-bottom: clamp(32px, 5vw, 64px); }
+  .crumbs a { text-decoration: none; } .crumbs a:hover { color: var(--orange-ink); }
+  .crumbs [aria-current] { color: var(--ink); font-weight: 500; }
+  .p-hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(32px, 5vw, 80px); align-items: end; }
+  .p-hero h1 { margin: 20px 0 28px; font-size: clamp(44px, 6.4vw, 92px); }
+
+  .calc { background: var(--navy); color: #fff; border-radius: var(--r-lg); padding: clamp(24px, 3vw, 36px); display: grid; gap: 20px; }
+  .calc-q { font-family: var(--font-head); font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: rgba(255,255,255,.07); padding: 6px; border-radius: 14px; }
+  .seg-opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg-opt span { display: block; padding: 11px 12px; border-radius: 10px; font-size: 14.5px; font-weight: 500; cursor: pointer; text-align: center; color: rgba(255,255,255,.78); transition: background .35s var(--ease), color .3s; height: 100%; display: grid; place-items: center; line-height: 1.3; }
+  .seg-opt:hover span { color: #fff; background: rgba(255,255,255,.06); }
+  .seg-opt input:checked + span { background: #fff; color: var(--ink); }
+  .seg-opt input:focus-visible + span { outline: 3px solid var(--orange); outline-offset: 2px; }
+  .calc-out { display: flex; align-items: baseline; gap: 12px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.14); }
+  .calc-from { font-size: 15px; color: rgba(255,255,255,.6); }
+  .calc-price { font-family: var(--font-head); font-weight: 600; font-size: clamp(48px, 5vw, 72px); letter-spacing: -.045em; line-height: 1; color: var(--orange); font-variant-numeric: tabular-nums; }
+  .calc-note { font-size: 14px; color: rgba(255,255,255,.6); margin-top: -8px; }
+  .calc .btn { justify-self: start; }
+
+  .prices { display: grid; grid-template-columns: 260px 1fr; gap: clamp(24px, 4vw, 64px); align-items: start; }
+  .prices > *, .p-hero-grid > * { min-width: 0; }
+  .p-nav { position: sticky; top: calc(var(--header-h) + 24px); }
+  .p-nav-t { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+  .p-nav ul { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+  .p-nav a { position: relative; display: block; padding: 10px 0 10px 18px; text-decoration: none; font-family: var(--font-head); font-weight: 500; color: var(--muted); transition: color .3s, padding .4s var(--ease); }
+  .p-nav a::before { content: ''; position: absolute; left: -2px; top: 0; bottom: 0; width: 2px; background: var(--orange); transform: scaleY(0); transition: transform .45s var(--ease); }
+  .p-nav a:hover { color: var(--ink); padding-left: 24px; }
+  .p-nav a.active { color: var(--ink); font-weight: 600; }
+  .p-nav a.active::before { transform: scaleY(1); }
+
+  .p-groups { display: grid; gap: 16px; }
+  .pg { padding: clamp(22px, 3vw, 36px); }
+  .pg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; padding-bottom: 18px; border-bottom: 2px solid var(--ink); }
+  .pg-head p { font-size: 14.5px; color: var(--muted); }
+  .pg-rows { list-style: none; margin: 0; padding: 0; }
+  .pg-rows li { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 14px; padding: 18px 12px; margin: 0 -12px; border-bottom: 1px solid var(--line); border-radius: 10px; transition: background .3s; }
+  .pg-rows li:last-child { border-bottom: 0; }
+  .pg-rows li:hover { background: var(--orange-50); }
+  .pr-label { max-width: 52ch; }
+  .pr-label em { font-style: normal; color: var(--muted); font-size: 14.5px; }
+  .pr-dots { border-bottom: 1.5px dotted var(--line-strong); transform: translateY(-5px); min-width: 24px; }
+  .pr-price { font-family: var(--font-head); font-weight: 600; font-size: 19px; white-space: nowrap; font-variant-numeric: tabular-nums; transition: color .3s; }
+  .pr-price small { font-size: 14px; font-weight: 500; color: var(--muted); }
+  .pg-rows li:hover .pr-price { color: var(--orange-ink); }
+
+  .fn { padding: 28px; border-radius: var(--r-lg); border: 1.5px dashed var(--line-strong); }
+  .fn-t { font-size: 18px; margin-bottom: 12px; }
+  .fn ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; display: grid; gap: 6px; }
+
+  .info { background: var(--sand); }
+  .info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .info-card { padding: 28px; display: flex; flex-direction: column; gap: 14px; border-color: transparent; min-height: 260px; transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
+  .info-card:hover { transform: translateY(-4px); box-shadow: 0 24px 48px -28px rgba(17,24,39,.35); }
+  .ic-n { font-family: var(--font-head); font-weight: 600; font-size: 13px; color: var(--orange-ink); padding-bottom: 36px; }
+  .info-card p { color: var(--muted); font-size: 15.5px; }
+
+  .cta-band { background: var(--navy); color: #fff; border-radius: var(--r-lg); padding: clamp(28px, 5vw, 64px); display: grid; grid-template-columns: 1.3fr auto; gap: 32px; align-items: center; }
+  .cta-band p { color: rgba(255,255,255,.74); margin-top: 14px; max-width: 54ch; }
+  .cta-band .h-md { max-width: 20ch; }
+  .cta-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  @media (max-width: 1000px) {
+    .p-hero-grid { grid-template-columns: 1fr; }
+    .prices { grid-template-columns: 1fr; }
+    .prices > *, .p-hero-grid > * { min-width: 0; }
+  .p-nav { position: sticky; top: 0; z-index: 5; background: var(--bg); margin: 0 calc(var(--gut) * -1); padding: 10px var(--gut); border-bottom: 1px solid var(--line); }
+    .p-nav-t { display: none; }
+    .p-nav ul { display: flex; overflow-x: auto; border-left: 0; gap: 6px; scrollbar-width: none; }
+    .p-nav a { white-space: nowrap; padding: 8px 14px; border-radius: 999px; font-size: 14.5px; }
+    .p-nav a:hover { padding-left: 14px; }
+    .p-nav a::before { display: none; }
+    .p-nav a.active { background: var(--ink); color: #fff; }
+    .info-grid { grid-template-columns: 1fr 1fr; }
+    .cta-band { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .pg-rows li { grid-template-columns: 1fr; gap: 4px; }
+    .pr-dots { display: none; }
+    .info-grid { grid-template-columns: 1fr; }
+    .info-card { min-height: 0; }
+    .seg { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  // Priskalkulator
+  const calc = document.querySelector('[data-calc]');
+  const out = calc?.querySelector<HTMLElement>('[data-price]');
+  let cur = Number(out?.textContent?.replace(/\s/g, '')) || 0;
+  calc?.querySelectorAll<HTMLInputElement>('input[name="bolig"]').forEach((r) => r.addEventListener('change', () => {
+    const to = Number(r.value.replace(/\s/g, '')); const from = cur; const t0 = performance.now();
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - t0) / 600); const v = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+      out!.textContent = v.toLocaleString('nb-NO').replace(/\u00a0/g, ' ');
+      if (p < 1) requestAnimationFrame(tick); else cur = to;
+    };
+    requestAnimationFrame(tick);
+  }));
+
+  // Scrollspy
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-spy]')];
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      links.forEach((l) => {
+        const on = l.dataset.spy === e.target.id; l.classList.toggle('active', on);
+        if (on && innerWidth < 1000) l.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      });
+    });
+  }, { rootMargin: '-35% 0px -60% 0px' });
+  document.querySelectorAll('.pg').forEach((s) => spy.observe(s));
+</script>

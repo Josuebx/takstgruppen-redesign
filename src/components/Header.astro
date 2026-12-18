@@ -1,0 +1,177 @@
+---
+import Logo from './Logo.astro';
+import { nav, contact } from '../data/site';
+interface Props { current?: string; }
+const { current = '/' } = Astro.props;
+const contactHref = current === '/' ? '#kontakt' : '/#kontakt';
+---
+<div class="topbar">
+  <div class="wrap topbar-in">
+    <p class="tb-claim"><span class="dot" aria-hidden="true"></span><span class="tb-txt">Over 100 takstingeniører – over hele landet</span></p>
+    <div class="tb-links">
+      <a href={contact.phoneHref}>{contact.phone}</a>
+      <a href={`mailto:${contact.email}`}>{contact.email}</a>
+      <span class="tb-login" aria-disabled="true">Logg på</span>
+    </div>
+  </div>
+</div>
+<header class="site-header" data-header>
+  <div class="wrap header-in">
+    <a href="/" class="brand" aria-label="Takstgruppen – til forsiden"><Logo /></a>
+
+    <nav class="main-nav" aria-label="Hovedmeny">
+      <span class="nav-pill" aria-hidden="true" data-pill></span>
+      <ul>
+        {nav.map((item) => (
+          <li>
+            {item.href ? (
+              <a href={item.href} class:list={['nav-link', { 'is-active': item.href === current }]} aria-current={item.href === current ? 'page' : undefined}>{item.label}</a>
+            ) : (
+              <span class="nav-link is-empty">{item.label}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header-cta">
+      <a class="btn btn-sm" href={contactHref}>Bestill takst<span class="arr"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <button class="burger" aria-label="Åpne meny" aria-expanded="false" aria-controls="mobile-menu" data-burger><span></span><span></span></button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" data-mobile>
+    <div class="wrap">
+      <ul>
+        {nav.map((item, i) => (
+          <li style={`--i:${i}`}>
+            {item.href ? <a href={item.href} class:list={[{ 'is-active': item.href === current }]}>{item.label}</a> : <span class="is-empty">{item.label}</span>}
+          </li>
+        ))}
+      </ul>
+      <div class="mm-foot">
+        <a href={contact.phoneHref}>{contact.phone}</a>
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        <a class="btn" href={contactHref} data-close>Bestill takst<span class="arr"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .topbar { background: var(--navy); color: rgba(255,255,255,.78); font-size: 13.5px; }
+  .topbar-in { display: flex; justify-content: space-between; align-items: center; height: 40px; gap: 16px; }
+  .tb-claim { display: flex; align-items: center; gap: 10px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 0 rgba(244,130,31,.6); animation: ping 2.4s infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(244,130,31,.55); } 70%,100% { box-shadow: 0 0 0 9px rgba(244,130,31,0); } }
+  .tb-links { display: flex; gap: 26px; }
+  .tb-links a { text-decoration: none; transition: color .25s; white-space: nowrap; }
+  .tb-claim { min-width: 0; }
+  .tb-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dot { flex: none; }
+  .tb-links a:hover { color: var(--orange); }
+  .tb-login { color: rgba(255,255,255,.5); }
+  @media (max-width: 760px) { .tb-links a[href^="mailto"], .tb-login { display: none; } .tb-claim { font-size: 12.5px; } }
+
+  .site-header {
+    position: sticky; top: 0; z-index: 50; background: rgba(250,250,250,.86);
+    backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid transparent; transition: transform .5s var(--ease), border-color .3s, background .3s;
+  }
+  .site-header.scrolled { border-color: var(--line); background: rgba(255,255,255,.9); }
+  .site-header.hidden { transform: translateY(-100%); }
+  .site-header.menu-open { transform: none; background: var(--bg); }
+  .header-in { display: flex; align-items: center; justify-content: space-between; height: var(--header-h); gap: 24px; }
+  .brand { display: block; flex: none; }
+  .brand :global(.logo) { height: 48px; width: auto; display: block; }
+  .brand :global(.logo-o) { transition: transform .6s var(--ease); transform-origin: 20% 60%; }
+  .brand:hover :global(.logo-o) { transform: rotate(-4deg) translateY(-1px); }
+
+  .main-nav { position: relative; }
+  .main-nav ul { position: relative; display: flex; list-style: none; margin: 0; padding: 0; gap: 2px; z-index: 1; }
+  .nav-link {
+    position: relative; display: block; padding: 10px 15px; border-radius: 999px;
+    font-family: var(--font-head); font-size: 15.5px; font-weight: 500; color: var(--ink); text-decoration: none; white-space: nowrap;
+    transition: color .3s;
+  }
+  .nav-link.is-empty { cursor: default; }
+  .nav-link.is-active { font-weight: 600; }
+  .nav-link.is-active::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--orange); }
+  .nav-pill {
+    position: absolute; top: 0; left: 0; height: 100%; width: 0; border-radius: 999px; background: var(--ink); opacity: 0;
+    transition: transform .5s var(--ease), width .5s var(--ease), opacity .3s; z-index: 0; pointer-events: none;
+  }
+  .main-nav.hovering .nav-pill { opacity: 1; }
+  .main-nav .nav-link.hot { color: #fff; }
+
+  .header-cta { display: flex; align-items: center; gap: 12px; }
+  .btn-sm { height: 46px; padding: 0 8px 0 20px; font-size: 15px; }
+  .btn-sm .arr { width: 30px; height: 30px; }
+
+  .burger { display: none; width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: transparent; cursor: pointer; position: relative; }
+  .burger span { position: absolute; left: 13px; right: 13px; height: 2px; background: var(--ink); border-radius: 2px; transition: transform .4s var(--ease); }
+  .burger span:first-child { top: 18px; } .burger span:last-child { top: 25px; }
+  .menu-open .burger span:first-child { transform: translateY(3.5px) rotate(45deg); }
+  .menu-open .burger span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+
+  .mobile-menu { display: none; }
+  @media (max-width: 1180px) {
+    .main-nav { display: none; }
+    .burger { display: block; }
+    .mobile-menu {
+      display: block; position: fixed; inset: var(--header-h) 0 0 0; background: var(--bg); overflow-y: auto;
+      clip-path: inset(0 0 100% 0); transition: clip-path .6s var(--ease); visibility: hidden;
+    }
+    .menu-open .mobile-menu { clip-path: inset(0 0 0 0); visibility: visible; }
+    .mobile-menu ul { list-style: none; padding: 24px 0; margin: 0; border-top: 1px solid var(--line); }
+    .mobile-menu li { border-bottom: 1px solid var(--line); opacity: 0; transform: translateY(16px); transition: opacity .5s, transform .6s var(--ease); transition-delay: calc(var(--i) * 50ms + 120ms); }
+    .menu-open .mobile-menu li { opacity: 1; transform: none; }
+    .mobile-menu li > * { display: block; padding: 18px 0; font-family: var(--font-head); font-size: 30px; font-weight: 600; letter-spacing: -.03em; text-decoration: none; }
+    .mobile-menu .is-active { color: var(--orange-ink); }
+    .mobile-menu .is-empty { color: var(--muted); }
+    .mm-foot { display: grid; gap: 14px; padding: 12px 0 40px; }
+    .mm-foot a:not(.btn) { text-decoration: none; font-size: 18px; }
+    .mm-foot .btn { justify-self: start; margin-top: 10px; }
+  }
+  @media (max-width: 520px) { .header-cta > .btn { display: none; } .brand :global(.logo) { height: 34px; } }
+</style>
+
+<script>
+  const header = document.querySelector('[data-header]') as HTMLElement;
+  const nav = header?.querySelector('.main-nav') as HTMLElement | null;
+  const pill = header?.querySelector('[data-pill]') as HTMLElement | null;
+
+  // Glidende markør i hovedmenyen
+  if (nav && pill) {
+    const links = [...nav.querySelectorAll<HTMLElement>('.nav-link')];
+    const move = (el: HTMLElement) => {
+      pill.style.width = el.offsetWidth + 'px';
+      pill.style.transform = `translateX(${el.offsetLeft}px)`;
+      links.forEach((l) => l.classList.toggle('hot', l === el));
+    };
+    links.forEach((l) => l.addEventListener('mouseenter', () => { nav.classList.add('hovering'); move(l); }));
+    nav.addEventListener('mouseleave', () => { nav.classList.remove('hovering'); links.forEach((l) => l.classList.remove('hot')); });
+  }
+
+  // Skjul ved scroll ned, vis ved scroll opp
+  let lastY = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    header.classList.toggle('scrolled', y > 8);
+    if (!header.classList.contains('menu-open')) header.classList.toggle('hidden', y > 320 && y > lastY);
+    lastY = y;
+  }, { passive: true });
+
+  // Mobilmeny
+  const burger = header.querySelector('[data-burger]') as HTMLButtonElement;
+  const toggle = (open?: boolean) => {
+    const o = open ?? !header.classList.contains('menu-open');
+    header.classList.toggle('menu-open', o);
+    burger.setAttribute('aria-expanded', String(o));
+    burger.setAttribute('aria-label', o ? 'Lukk meny' : 'Åpne meny');
+    document.body.style.overflow = o ? 'hidden' : '';
+  };
+  burger?.addEventListener('click', () => toggle());
+  header.querySelectorAll('[data-mobile] a').forEach((a) => a.addEventListener('click', () => toggle(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggle(false); });
+</script>
